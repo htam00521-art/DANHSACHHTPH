@@ -585,6 +585,8 @@ let currentEditingSlot={year:currentLiturgicalYear,week:null,group:null,catIdx:n
 let weeklyGroupOverrides={},weeklyOverridesLoaded=false;
 for(let g=1;g<=4;g++)groupsData[g]={groupName:hardcodedGroupEmails[g].groupName,leaderName:hardcodedGroupEmails[g].leaderName,leaderEmails:hardcodedGroupEmails[g].leaderEmails||[],members:[]};
 function layDuongDanLichSuNam(){return currentLiturgicalYear==="A"?"dutyHistory":"dutyHistoryYearB";}
+function layDuongDanPhienTruc(weekId,groupId){return currentLiturgicalYear==="A"?`dutyHistory/lit_w${weekId}_g${groupId}`:`dutyHistoryYearB/${weekId}/${groupId}`;}
+function chuyenDuLieuLichSuNamB(raw){const result={};Object.entries(raw||{}).forEach(([week,groups])=>{Object.entries(groups||{}).forEach(([group,schedule])=>{result[`lit_w${week}_g${group}`]=schedule;});});return result;}
 function layDuongDanOverrideNam(){return currentLiturgicalYear==="A"?"weeklyGroupOverrides":"weeklyGroupOverridesYearB";}
 function layNhomTrucThucTe(weekId){const assigned=Number(weeklyGroupOverrides[weekId]);return Number.isInteger(assigned)&&assigned>=1&&assigned<=4?assigned:tinhNhomTrucChoTuan(weekId,currentLiturgicalYear);}
 db.ref("groupsData").on("value",snapshot=>{
@@ -596,7 +598,7 @@ function dangKyDuLieuTheoNam(){
  if(dutyHistoryRef)dutyHistoryRef.off();if(weeklyOverridesRef)weeklyOverridesRef.off();
  dutyHistoryData={};weeklyGroupOverrides={};weeklyOverridesLoaded=false;capNhatThongTinTuanHienTai();
  dutyHistoryRef=db.ref(layDuongDanLichSuNam());weeklyOverridesRef=db.ref(layDuongDanOverrideNam());
- dutyHistoryRef.on("value",s=>{dutyHistoryData=s.val()||{};hienThiPhienTruc();},e=>console.error(e));
+ dutyHistoryRef.on("value",s=>{const raw=s.val()||{};dutyHistoryData=currentLiturgicalYear==="A"?raw:chuyenDuLieuLichSuNamB(raw);hienThiPhienTruc();},e=>console.error(e));
  weeklyOverridesRef.on("value",s=>{const old=currentAssignedGroup;weeklyGroupOverrides=s.val()||{};weeklyOverridesLoaded=true;if(old!==layNhomTrucThucTe(currentSelectedWeek))dongModalById("modalDutyPick");capNhatThongTinTuanHienTai();hienThiPhienTruc();},e=>{weeklyOverridesLoaded=false;capNhatThongTinTuanHienTai();hienThiPhienTruc();console.error(e);});
 }
 
@@ -753,7 +755,7 @@ async function xuLyDangXuat() {
     if (!coQuyenChiaPhienTruc() || currentUser.role !== "admin") { hienThiPhienTruc(); return; }
     const key = `lit_w${currentSelectedWeek}_g${currentAssignedGroup}`;
     try {
-        await db.ref(`${layDuongDanLichSuNam()}/${key}`).transaction(old => {
+        await db.ref(layDuongDanPhienTruc(currentSelectedWeek,currentAssignedGroup)).transaction(old => {
             const schedule = old || taoKhungCaTrucMau();
             const slot = schedule[cIdx].slots[sIdx];
             if (!Array.isArray(slot.persons)) slot.persons = slot.person ? slot.person.split(" - ") : ["Chưa phân công"];
@@ -789,7 +791,7 @@ async function luuPhanCongCaTruc() {
     const key = `lit_w${edit.week}_g${edit.group}`;
     const selected = [...edit.selectedMembers];
     try {
-        await db.ref(`${layDuongDanLichSuNam()}/${key}`).transaction(old => {
+        await db.ref(layDuongDanPhienTruc(edit.week,edit.group)).transaction(old => {
             const schedule = old || taoKhungCaTrucMau();
             const slot = schedule[edit.catIdx].slots[edit.slotIdx];
             slot.persons = selected.length ? selected : ["Chưa phân công"];
@@ -865,7 +867,7 @@ async function luuNhomTrucChiDinh() {
     }
 
     try {
-        await db.ref(layDuongDanOverrideNam() + "/" + weekId).set(group);
+        await db.ref(layDuongDanOverrideNam() + "/" + weekId).set(currentLiturgicalYear==="B"?String(group):group);
 
         alert("Đã chỉ định Nhóm " + group + " trực thành công!");
 

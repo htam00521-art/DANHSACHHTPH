@@ -423,15 +423,13 @@
         </div>
 
         <div id="tab-truc" class="view-section">
-            <h1 class="header-title">Lịch Phân Phiên Trực Năm Phụng Vụ 2025-2026</h1>
+            <h1 class="header-title" id="liturgicalYearTitle">Lịch Phân Phiên Trực Năm Phụng Vụ A (2025-2026)</h1>
             <div class="duty-wrapper">
                 <div class="week-control-panel">
                     <div class="control-row">
-                        <div class="control-item" style="flex: 2;">
-                            <i class="fa-solid fa-church"></i>
-                            <select id="liturgicalWeekSelect" onchange="chuyenTuan()"></select>
-                        </div>
-                    </div>
+<div class="control-item"><i class="fa-regular fa-calendar-days"></i><select id="liturgicalYearSelect" onchange="chuyenNamPhungVu()"><option value="A">Năm A (2025-2026)</option><option value="B">Năm B (2026-2027)</option></select></div>
+<div class="control-item" style="flex:2;"><i class="fa-solid fa-church"></i><select id="liturgicalWeekSelect" onchange="chuyenTuan()"></select></div>
+</div>
                     <div class="control-row">
                         <div class="control-item"><i class="fa-solid fa-users"></i><input type="text" id="currentGroupDisplay" readonly></div>
                         <div class="control-item"><i class="fa-regular fa-calendar-days"></i><input type="text" id="weekDateRangeDisplay" readonly></div>
@@ -536,8 +534,11 @@
                 <option value="1">Nhóm 1</option><option value="2">Nhóm 2</option><option value="3">Nhóm 3</option><option value="4">Nhóm 4</option>
             </select>
             <input type="text" id="adminGroupNameInput" placeholder="Tên nhóm..." style="width: 100%; padding: 11px; border-radius: 12px; background: #0f172a; color: #fff; margin-bottom: 15px;">
-            <input type="text" id="adminLeaderNameInput" placeholder="Nhóm trưởng..." style="width: 100%; padding: 11px; border-radius: 12px; background: #0f172a; color: #fff; margin-bottom: 15px;">
-            <div id="adminHTCheckList" style="max-height: 200px; overflow-y: auto; background: rgba(0,0,0,0.3); padding: 10px; border-radius: 12px; margin-bottom: 15px;"></div>
+            <input type="text" id="adminLeaderNameInput" placeholder="Nhóm trưởng..." style="width: 100%; padding: 11px; border-radius: 12px; background: #0f172a; color: #fff; margin-bottom: 10px;">
+<div style="color:#38bdf8;font-weight:700;margin:4px 0 8px;">Email nhóm trưởng được phép chia phiên</div>
+<div id="adminGroupEmailsList" style="display:flex;flex-direction:column;gap:8px;margin-bottom:10px;"></div>
+<button type="button" class="btn-modal-action btn-dismiss" style="width:100%;margin-bottom:15px;" onclick="themEmailNhomAdmin()">Thêm email nhóm trưởng</button>
+<div id="adminHTCheckList" style="max-height: 200px; overflow-y: auto; background: rgba(0,0,0,0.3); padding: 10px; border-radius: 12px; margin-bottom: 15px;"></div>
             <button class="btn-modal-action btn-confirm" onclick="luuThongTinNhomAdmin()">Lưu hệ thống</button>
             <button class="btn-modal-action btn-dismiss" onclick="dongModalById('modalAdminGroups')">Đóng</button>
         </div>
@@ -549,67 +550,83 @@
          const GOOGLE_CLIENT_ID = "105589587705-n2bm5gomthmmrc10sr8s5ids2o7aqh2f.apps.googleusercontent.com";
         const ADMIN_EMAILS = ["htam00521@gmail.com", "yinsnhuw29@gmail.com"]; 
         const hardcodedGroupEmails = { 1: { groupName: "Nhóm 1", leaderName: "Hiếu Nghĩa", leaderEmails: ["nghia1132009852009@gmail.com", "nguyenxhuyvu70@gmail.com", "ltam54127@gmail.com"] }, 2: { groupName: "Nhóm 2", leaderName: "Ngọc Trâm", leaderEmails: ["ngoctramtv2006@gmail.com", "haut7238@gmail.com"] }, 3: { groupName: "Nhóm 3", leaderName: "Minh Vũ", leaderEmails: ["ngminhvu2000@gmail.com", "pherokhoa0707@gmail.com"] }, 4: { groupName: "Nhóm 4", leaderName: "Thịnh Đạt", leaderEmails: ["tranbuithinhdatph@gmail.com", "diemthy352026@gmail.com"] } };
-        const danhSachTuanPhungVu = [ { id: 1, name: " CN I Mùa Vọng", dates: "30/11 - 06/12/2025", season: "Mùa Vọng" }, { id: 2, name: " CN II Mùa Vọng", dates: "07/12 - 13/12/2025", season: "Mùa Vọng" }, { id: 3, name: " CN III Mùa Vọng", dates: "14/12 - 20/12/2025", season: "Mùa Vọng" }, { id: 4, name: " CN IV Mùa Vọng & Lễ Giáng Sinh", dates: "21/12 - 27/12/2025", season: "Mùa Vọng & Giáng Sinh" }, { id: 5, name: " CN Lễ Thánh Gia Thất", dates: "28/12/2025 - 03/01/2026", season: "Mùa Giáng Sinh" }, { id: 6, name: " CN Lễ Chúa Hiển Linh", dates: "04/01 - 10/01/2026", season: "Mùa Giáng Sinh" }, { id: 7, name: " CN Chúa Giêsu Chịu Phép Rửa", dates: "11/01 - 17/01/2026", season: "Kết thúc Mùa Giáng Sinh" }, { id: 8, name: " CN II Thường Niên", dates: "18/01 - 24/01/2026", season: "Mùa Thường Niên" }, { id: 9, name: " CN III Thường Niên", dates: "25/01 - 31/01/2026", season: "Mùa Thường Niên" }, { id: 10, name: " CN IV Thường Niên", dates: "01/02 - 07/02/2026", season: "Mùa Thường Niên" }, { id: 11, name: " CN V Thường Niên", dates: "08/02 - 14/02/2026", season: "Mùa Thường Niên" }, { id: 12, name: " CN VI Thường Niên & Tết Bính Ngọ", dates: "15/02 - 21/02/2026", season: "Tết Bính Ngọ" }, { id: 13, name: " Thứ Sáu LỄ TRO", dates: "20/02 - 21/02/2026", season: "Mùa Chay" }, { id: 14, name: " CN I Mùa Chay", dates: "22/02 - 28/02/2026", season: "Mùa Chay" }, { id: 15, name: " CN II Mùa Chay", dates: "01/03 - 07/03/2026", season: "Mùa Chay" }, { id: 16, name: " CN III Mùa Chay", dates: "08/03 - 14/03/2026", season: "Mùa Chay" }, { id: 17, name: " CN IV Mùa Chay (Chúa Nhật Hồng)", dates: "15/03 - 21/03/2026", season: "Mùa Chay" }, { id: 18, name: " CN V Mùa Chay", dates: "22/03 - 28/03/2026", season: "Mùa Chay" }, { id: 19, name: " TUẦN THÁNH & TAM NHẬT VƯỢT QUA", dates: "29/03 - 04/04/2026", season: "Tuần Thánh" }, { id: 20, name: " ĐẠI LỄ CHÚA PHỤC SINH (Bát Nhật)", dates: "05/04 - 11/04/2026", season: "Mùa Phục Sinh" }, { id: 21, name: " CN II Phục Sinh (Lòng Thương Xót)", dates: "12/04 - 18/04/2026", season: "Mùa Phục Sinh" }, { id: 22, name: " CN III Phục Sinh", dates: "19/04 - 25/04/2026", season: "Mùa Phục Sinh" }, { id: 23, name: " CN IV Phục Sinh (Chúa Chiên Lành)", dates: "26/04 - 02/05/2026", season: "Mùa Phục Sinh" }, { id: 24, name: " CN V Phục Sinh", dates: "03/05 - 09/05/2026", season: "Mùa Phục Sinh" }, { id: 25, name: " CN VI Phục Sinh", dates: "10/05 - 16/05/2026", season: "Mùa Phục Sinh" }, { id: 26, name: " CN VII Phục Sinh (Chúa Thăng Thiên)", dates: "17/05 - 23/05/2026", season: "Mùa Phục Sinh" }, { id: 27, name: " CHÚA THÁNH THẦN HIỆN XUỐNG", dates: "24/05 - 30/05/2026", season: "Đại Lễ Hiện Xuống" }, { id: 28, name: " CN IX Thường Niên (Lễ Chúa Ba Ngôi)", dates: "31/05 - 06/06/2026", season: "Mùa Thường Niên" }, { id: 29, name: " CN X Thường Niên (Mình Máu Thánh Chúa)", dates: "07/06 - 13/06/2026", season: "Mùa Thường Niên" }, { id: 30, name: " CN XI Thường Niên", dates: "14/06 - 20/06/2026", season: "Mùa Thường Niên" }, { id: 31, name: " CN XII Thường Niên", dates: "21/06 - 27/06/2026", season: "Mùa Thường Niên" }, { id: 32, name: " CN XIII Thường Niên (Thánh Phêrô & Phaolô)", dates: "28/06 - 04/07/2026", season: "Mùa Thường Niên" }, { id: 33, name: " CN XIV Thường Niên", dates: "05/07 - 11/07/2026", season: "Mùa Thường Niên" }, { id: 34, name: " CN XV Thường Niên", dates: "12/07 - 18/07/2026", season: "Mùa Thường Niên" }, { id: 35, name: " CN XVI Thường Niên", dates: "19/07 - 25/07/2026", season: "Mùa Thường Niên" }, { id: 36, name: " CN XVII Thường Niên", dates: "26/07 - 01/08/2026", season: "Mùa Thường Niên" }, { id: 37, name: " CN XVIII Thường Niên", dates: "02/08 - 08/08/2026", season: "Mùa Thường Niên" }, { id: 38, name: " CN XIX Thường Niên (Chầu lượt Phước Hảo)", dates: "09/08 - 15/08/2026", season: "Mùa Thường Niên" }, { id: 39, name: " CN XX Thường Niên", dates: "16/08 - 22/08/2026", season: "Mùa Thường Niên" }, { id: 40, name: " CN XXI Thường Niên", dates: "23/08 - 29/08/2026", season: "Mùa Thường Niên" }, { id: 41, name: " CN XXII Thường Niên", dates: "30/08 - 05/09/2026", season: "Mùa Thường Niên" }, { id: 42, name: " CN XXIII Thường Niên", dates: "06/09 - 12/09/2026", season: "Mùa Thường Niên" }, { id: 43, name: " CN XXIV Thường Niên", dates: "13/09 - 19/09/2026", season: "Mùa Thường Niên" }, { id: 44, name: " CN XXV Thường Niên", dates: "20/09 - 26/09/2026", season: "Mùa Thường Niên" }, { id: 45, name: " CN XXVI Thường Niên", dates: "27/09 - 03/10/2026", season: "Mùa Thường Niên" }, { id: 46, name: " CN XXVII Thường Niên (Đức Mẹ Mân Côi)", dates: "04/10 - 10/10/2026", season: "Tháng Mân Côi" }, { id: 47, name: " CN XXVIII Thường Niên", dates: "11/10 - 17/10/2026", season: "Mùa Thường Niên" }, { id: 48, name: " CN XXIX Thường Niên (Khánh Nhật Truyền Giáo)", dates: "18/10 - 24/10/2026", season: "Mùa Thường Niên" }, { id: 49, name: " CN XXX Thường Niên", dates: "25/10 - 31/10/2026", season: "Mùa Thường Niên" }, { id: 50, name: " CN XXXI TN (Lễ Các Thánh & Các Đẳng)", dates: "01/11 - 07/11/2026", season: "Tháng Các Linh Hồn" }, { id: 51, name: " CN XXXII Thường Niên", dates: "08/11 - 14/11/2026", season: "Mùa Thường Niên" }, { id: 52, name: " CN XXXIII TN (Các Thánh Tử Đạo VN)", dates: "15/11 - 21/11/2026", season: "Mùa Thường Niên" }, { id: 53, name: " CN XXXIV TN - ĐỨC GIÊSU KITÔ VUA VŨ TRỤ", dates: "22/11 - 28/11/2026", season: "Kết Thúc Năm Phụng Vụ A" } ];
+        const danhSachTuanPhungVuA = [ { id: 1, name: " CN I Mùa Vọng", dates: "30/11 - 06/12/2025", season: "Mùa Vọng" }, { id: 2, name: " CN II Mùa Vọng", dates: "07/12 - 13/12/2025", season: "Mùa Vọng" }, { id: 3, name: " CN III Mùa Vọng", dates: "14/12 - 20/12/2025", season: "Mùa Vọng" }, { id: 4, name: " CN IV Mùa Vọng & Lễ Giáng Sinh", dates: "21/12 - 27/12/2025", season: "Mùa Vọng & Giáng Sinh" }, { id: 5, name: " CN Lễ Thánh Gia Thất", dates: "28/12/2025 - 03/01/2026", season: "Mùa Giáng Sinh" }, { id: 6, name: " CN Lễ Chúa Hiển Linh", dates: "04/01 - 10/01/2026", season: "Mùa Giáng Sinh" }, { id: 7, name: " CN Chúa Giêsu Chịu Phép Rửa", dates: "11/01 - 17/01/2026", season: "Kết thúc Mùa Giáng Sinh" }, { id: 8, name: " CN II Thường Niên", dates: "18/01 - 24/01/2026", season: "Mùa Thường Niên" }, { id: 9, name: " CN III Thường Niên", dates: "25/01 - 31/01/2026", season: "Mùa Thường Niên" }, { id: 10, name: " CN IV Thường Niên", dates: "01/02 - 07/02/2026", season: "Mùa Thường Niên" }, { id: 11, name: " CN V Thường Niên", dates: "08/02 - 14/02/2026", season: "Mùa Thường Niên" }, { id: 12, name: " CN VI Thường Niên & Tết Bính Ngọ", dates: "15/02 - 21/02/2026", season: "Tết Bính Ngọ" }, { id: 13, name: " Thứ Sáu LỄ TRO", dates: "20/02 - 21/02/2026", season: "Mùa Chay" }, { id: 14, name: " CN I Mùa Chay", dates: "22/02 - 28/02/2026", season: "Mùa Chay" }, { id: 15, name: " CN II Mùa Chay", dates: "01/03 - 07/03/2026", season: "Mùa Chay" }, { id: 16, name: " CN III Mùa Chay", dates: "08/03 - 14/03/2026", season: "Mùa Chay" }, { id: 17, name: " CN IV Mùa Chay (Chúa Nhật Hồng)", dates: "15/03 - 21/03/2026", season: "Mùa Chay" }, { id: 18, name: " CN V Mùa Chay", dates: "22/03 - 28/03/2026", season: "Mùa Chay" }, { id: 19, name: " TUẦN THÁNH & TAM NHẬT VƯỢT QUA", dates: "29/03 - 04/04/2026", season: "Tuần Thánh" }, { id: 20, name: " ĐẠI LỄ CHÚA PHỤC SINH (Bát Nhật)", dates: "05/04 - 11/04/2026", season: "Mùa Phục Sinh" }, { id: 21, name: " CN II Phục Sinh (Lòng Thương Xót)", dates: "12/04 - 18/04/2026", season: "Mùa Phục Sinh" }, { id: 22, name: " CN III Phục Sinh", dates: "19/04 - 25/04/2026", season: "Mùa Phục Sinh" }, { id: 23, name: " CN IV Phục Sinh (Chúa Chiên Lành)", dates: "26/04 - 02/05/2026", season: "Mùa Phục Sinh" }, { id: 24, name: " CN V Phục Sinh", dates: "03/05 - 09/05/2026", season: "Mùa Phục Sinh" }, { id: 25, name: " CN VI Phục Sinh", dates: "10/05 - 16/05/2026", season: "Mùa Phục Sinh" }, { id: 26, name: " CN VII Phục Sinh (Chúa Thăng Thiên)", dates: "17/05 - 23/05/2026", season: "Mùa Phục Sinh" }, { id: 27, name: " CHÚA THÁNH THẦN HIỆN XUỐNG", dates: "24/05 - 30/05/2026", season: "Đại Lễ Hiện Xuống" }, { id: 28, name: " CN IX Thường Niên (Lễ Chúa Ba Ngôi)", dates: "31/05 - 06/06/2026", season: "Mùa Thường Niên" }, { id: 29, name: " CN X Thường Niên (Mình Máu Thánh Chúa)", dates: "07/06 - 13/06/2026", season: "Mùa Thường Niên" }, { id: 30, name: " CN XI Thường Niên", dates: "14/06 - 20/06/2026", season: "Mùa Thường Niên" }, { id: 31, name: " CN XII Thường Niên", dates: "21/06 - 27/06/2026", season: "Mùa Thường Niên" }, { id: 32, name: " CN XIII Thường Niên (Thánh Phêrô & Phaolô)", dates: "28/06 - 04/07/2026", season: "Mùa Thường Niên" }, { id: 33, name: " CN XIV Thường Niên", dates: "05/07 - 11/07/2026", season: "Mùa Thường Niên" }, { id: 34, name: " CN XV Thường Niên", dates: "12/07 - 18/07/2026", season: "Mùa Thường Niên" }, { id: 35, name: " CN XVI Thường Niên", dates: "19/07 - 25/07/2026", season: "Mùa Thường Niên" }, { id: 36, name: " CN XVII Thường Niên", dates: "26/07 - 01/08/2026", season: "Mùa Thường Niên" }, { id: 37, name: " CN XVIII Thường Niên", dates: "02/08 - 08/08/2026", season: "Mùa Thường Niên" }, { id: 38, name: " CN XIX Thường Niên (Chầu lượt Phước Hảo)", dates: "09/08 - 15/08/2026", season: "Mùa Thường Niên" }, { id: 39, name: " CN XX Thường Niên", dates: "16/08 - 22/08/2026", season: "Mùa Thường Niên" }, { id: 40, name: " CN XXI Thường Niên", dates: "23/08 - 29/08/2026", season: "Mùa Thường Niên" }, { id: 41, name: " CN XXII Thường Niên", dates: "30/08 - 05/09/2026", season: "Mùa Thường Niên" }, { id: 42, name: " CN XXIII Thường Niên", dates: "06/09 - 12/09/2026", season: "Mùa Thường Niên" }, { id: 43, name: " CN XXIV Thường Niên", dates: "13/09 - 19/09/2026", season: "Mùa Thường Niên" }, { id: 44, name: " CN XXV Thường Niên", dates: "20/09 - 26/09/2026", season: "Mùa Thường Niên" }, { id: 45, name: " CN XXVI Thường Niên", dates: "27/09 - 03/10/2026", season: "Mùa Thường Niên" }, { id: 46, name: " CN XXVII Thường Niên (Đức Mẹ Mân Côi)", dates: "04/10 - 10/10/2026", season: "Tháng Mân Côi" }, { id: 47, name: " CN XXVIII Thường Niên", dates: "11/10 - 17/10/2026", season: "Mùa Thường Niên" }, { id: 48, name: " CN XXIX Thường Niên (Khánh Nhật Truyền Giáo)", dates: "18/10 - 24/10/2026", season: "Mùa Thường Niên" }, { id: 49, name: " CN XXX Thường Niên", dates: "25/10 - 31/10/2026", season: "Mùa Thường Niên" }, { id: 50, name: " CN XXXI TN (Lễ Các Thánh & Các Đẳng)", dates: "01/11 - 07/11/2026", season: "Tháng Các Linh Hồn" }, { id: 51, name: " CN XXXII Thường Niên", dates: "08/11 - 14/11/2026", season: "Mùa Thường Niên" }, { id: 52, name: " CN XXXIII TN (Các Thánh Tử Đạo VN)", dates: "15/11 - 21/11/2026", season: "Mùa Thường Niên" }, { id: 53, name: " CN XXXIV TN - ĐỨC GIÊSU KITÔ VUA VŨ TRỤ", dates: "22/11 - 28/11/2026", season: "Kết Thúc Năm Phụng Vụ A" } ];
+const thongTinTuanNamB=[["CN I Mùa Vọng","Mùa Vọng"],["CN II Mùa Vọng","Mùa Vọng"],["CN III Mùa Vọng","Mùa Vọng"],["CN IV Mùa Vọng & Lễ Giáng Sinh","Mùa Vọng & Giáng Sinh"],["CN Lễ Thánh Gia Thất","Mùa Giáng Sinh"],["CN Lễ Chúa Hiển Linh","Mùa Giáng Sinh"],["CN Chúa Giêsu Chịu Phép Rửa","Kết thúc Mùa Giáng Sinh"],["CN II Thường Niên","Mùa Thường Niên"],["CN III Thường Niên","Mùa Thường Niên"],["CN IV Thường Niên","Mùa Thường Niên"],["CN V Thường Niên","Mùa Thường Niên"],["CN I Mùa Chay","Mùa Chay"],["CN II Mùa Chay","Mùa Chay"],["CN III Mùa Chay","Mùa Chay"],["CN IV Mùa Chay (Chúa Nhật Hồng)","Mùa Chay"],["CN V Mùa Chay","Mùa Chay"],["TUẦN THÁNH & TAM NHẬT VƯỢT QUA","Tuần Thánh"],["ĐẠI LỄ CHÚA PHỤC SINH (Bát Nhật)","Mùa Phục Sinh"],["CN II Phục Sinh (Lòng Thương Xót)","Mùa Phục Sinh"],["CN III Phục Sinh","Mùa Phục Sinh"],["CN IV Phục Sinh (Chúa Chiên Lành)","Mùa Phục Sinh"],["CN V Phục Sinh","Mùa Phục Sinh"],["CN VI Phục Sinh","Mùa Phục Sinh"],["CN VII Phục Sinh (Chúa Thăng Thiên)","Mùa Phục Sinh"],["CHÚA THÁNH THẦN HIỆN XUỐNG","Đại Lễ Hiện Xuống"],["CN IX Thường Niên (Lễ Chúa Ba Ngôi)","Mùa Thường Niên"],["CN X Thường Niên (Mình Máu Thánh Chúa)","Mùa Thường Niên"],["CN XI Thường Niên","Mùa Thường Niên"],["CN XII Thường Niên","Mùa Thường Niên"],["CN XIII Thường Niên","Mùa Thường Niên"],["CN XIV Thường Niên (Thánh Phêrô & Phaolô)","Mùa Thường Niên"],["CN XV Thường Niên","Mùa Thường Niên"],["CN XVI Thường Niên","Mùa Thường Niên"],["CN XVII Thường Niên","Mùa Thường Niên"],["CN XVIII Thường Niên","Mùa Thường Niên"],["CN XIX Thường Niên","Mùa Thường Niên"],["CN XX Thường Niên","Mùa Thường Niên"],["LỄ ĐỨC MẸ HỒN XÁC LÊN TRỜI","Mùa Thường Niên"],["CN XXI Thường Niên","Mùa Thường Niên"],["CN XXII Thường Niên","Mùa Thường Niên"],["CN XXIII Thường Niên","Mùa Thường Niên"],["CN XXIV Thường Niên","Mùa Thường Niên"],["CN XXV Thường Niên","Mùa Thường Niên"],["CN XXVI Thường Niên","Mùa Thường Niên"],["CN XXVII Thường Niên (Đức Mẹ Mân Côi)","Tháng Mân Côi"],["CN XXVIII Thường Niên","Mùa Thường Niên"],["CN XXIX Thường Niên (Khánh Nhật Truyền Giáo)","Mùa Thường Niên"],["CN XXX Thường Niên","Mùa Thường Niên"],["CN XXXI TN (Lễ Các Thánh & Các Đẳng)","Tháng Các Linh Hồn"],["CN XXXII Thường Niên","Mùa Thường Niên"],["CN XXXIII TN (Các Thánh Tử Đạo VN)","Mùa Thường Niên"],["CN XXXIV TN - ĐỨC GIÊSU KITÔ VUA VŨ TRỤ","Kết Thúc Năm Phụng Vụ B"]];
+function taoDanhSachTuanNamB(){
+ const first=new Date(2026,10,29),out=[];
+ const fmt=d=>String(d.getDate()).padStart(2,"0")+"/"+String(d.getMonth()+1).padStart(2,"0");
+ for(let i=0;i<52;i++){
+  const start=new Date(first);start.setDate(first.getDate()+i*7);
+  const end=new Date(start);end.setDate(start.getDate()+6);
+  const dates=start.getFullYear()===end.getFullYear()?fmt(start)+" - "+fmt(end)+"/"+end.getFullYear():fmt(start)+"/"+start.getFullYear()+" - "+fmt(end)+"/"+end.getFullYear();
+  out.push({id:out.length+1,name:thongTinTuanNamB[i][0],dates,season:thongTinTuanNamB[i][1]});
+  if(i===10)out.push({id:out.length+1,name:"Thứ Sáu sau LỄ TRO",dates:"12/02 - 13/02/2027",season:"Mùa Chay"});
+ }
+ return out;
+}
+const danhSachTuanPhungVuB=taoDanhSachTuanNamB();
+
         const danhSachGoc = [ { thanhHoTen: "Patriciô Nguyễn Thiên Ân", chucVu: "Trưởng Huynh Trưởng - Ban Điều Hành", cap: "Huynh Trưởng Cấp 2", ngaySinh: "21/01/2004", sdt: "0395800581", hinhAnhUrl: "thienan" }, { thanhHoTen: "Phêrô Lê Huỳnh Hiếu Tâm", chucVu: "Phó Huynh Trưởng, Thủ Quỹ - Ban Điều Hành", cap: "Huynh Trưởng Cấp 2", ngaySinh: "25/02/2005", sdt: "0921786312", hinhAnhUrl: "hieutam" }, { thanhHoTen: "Maria Nguyễn Thị Kiều Vy", chucVu: "Trưởng Ban Sinh Hoạt - Ban Điều Hành", cap: "Huynh Trưởng Cấp 2", ngaySinh: "30/03/2007", sdt: "0834577510", hinhAnhUrl: "kieuvy" }, { thanhHoTen: "Anê Nguyễn Bình Phương Nam", chucVu: "Trưởng Ban Y Tế - Ban Điều Hành", cap: "Huynh Trưởng Cấp 1", ngaySinh: "21/06/2008", sdt: "0343351327", hinhAnhUrl: "phuongnam" }, { thanhHoTen: "Maria Sơn Nguyễn Yến Như", chucVu: "Trưởng Ban Phụng Vụ - Ban Điều Hành", cap: "Huynh Trưởng Cấp 1", ngaySinh: "20/09/2010", sdt: "0366548104", hinhAnhUrl: "yennhu" }, { thanhHoTen: "Đôminicô Huỳnh Lê Hiếu Nghĩa", chucVu: "Trưởng Ban Kỹ Thuật, Lao Động - Ban Điều Hành", cap: "Huynh Trưởng Cấp 2", ngaySinh: "08/05/2009", sdt: "0346328816", hinhAnhUrl: "hieunghia" }, { thanhHoTen: "Phêrô Đoàn Minh Phát", chucVu: "Trưởng Ban Truyền Thông - Ban Điều Hành", cap: "Huynh Trưởng Cấp 2", ngaySinh: "16/03/2009", sdt: "0364521171", hinhAnhUrl: "minhphat" }, { thanhHoTen: "Matta Trương Thị Diễm Hương", chucVu: "Thư Ký - Ban Điều Hành", cap: "Huynh Trưởng Cấp 2", ngaySinh: "16/06/2009", sdt: "0349356330", hinhAnhUrl: "diemhuong" }, { thanhHoTen: "Phêrô Trần Bùi Thịnh Đạt", chucVu: "Trưởng ngành Ấu", cap: "Huynh Trưởng Cấp 2", ngaySinh: "06/04/2010", sdt: "0343481454", hinhAnhUrl: "thinhdat" }, { thanhHoTen: "Têrêsa Nguyễn Lâm Phương Hà", chucVu: "Trưởng ngành Ấu", cap: "Huynh Trưởng Cấp 2", ngaySinh: "10/02/2010", sdt: "0338595144", hinhAnhUrl: "phuongha" }, { thanhHoTen: "Têrêsa Trần Thanh Uyên", chucVu: "Trưởng ngành Ấu", cap: "Huynh Trưởng Cấp 2", ngaySinh: "12/09/2009", sdt: "0357667730", hinhAnhUrl: "thanhuyen" }, { thanhHoTen: "Maria Nguyễn Bảo Thy", chucVu: "Trưởng ngành Ấu", cap: "Huynh Trưởng Cấp 2", ngaySinh: "09/11/2008", sdt: "0349735441", hinhAnhUrl: "baothy" }, { thanhHoTen: "Maria Lê Nguyễn Hồng Châu", chucVu: "Trưởng ngành Thiếu", cap: "Huynh Trưởng Cấp 2", ngaySinh: "12/09/2009", sdt: "0385966649", hinhAnhUrl: "hongchau" }, { thanhHoTen: "Maria Diệp Thanh Thoảng", chucVu: "Trưởng ngành Thiếu", cap: "Huynh Trưởng Cấp 2", ngaySinh: "25/07/2008", sdt: "0948673652", hinhAnhUrl: "thanhthoang" }, { thanhHoTen: "Phêrô Nguyễn Minh Vũ", chucVu: "Trưởng ngành Thiếu", cap: "Huynh Trưởng Cấp 2", ngaySinh: "02/03/2009", sdt: "0382961153", hinhAnhUrl: "minhvu" }, { thanhHoTen: "Matta Lê Thị Ngọc Trâm", chucVu: "Trưởng ngành Nghĩa", cap: "Huynh Trưởng Cấp 2", ngaySinh: "21/10/2006", sdt: "0337383298", hinhAnhUrl: "ngoctram" }, { thanhHoTen: "Anê Nguyễn Thị Hồng Yến", chucVu: "Trưởng ngành Nghĩa", cap: "Huynh Trưởng Cấp 2", ngaySinh: "23/02/2007", sdt: "0792394746", hinhAnhUrl: "hongyen" }, { thanhHoTen: "Maria Nguyễn Lâm Cẩm Hướng", chucVu: "HT", cap: "Huynh Trưởng Cấp 1", ngaySinh: "02/07/2007", sdt: "0396462484", hinhAnhUrl: "camhuong" }, { thanhHoTen: "Phêrô Nguyễn Duy Tân", chucVu: "HT", cap: "Huynh Trưởng Cấp 1", ngaySinh: "29/01/2008", sdt: "0896416291", hinhAnhUrl: "duytan" }, { thanhHoTen: "Phêrô Trần Tấn Tài", chucVu: "HT", cap: "Huynh Trưởng Cấp 1", ngaySinh: "16/05/2008", sdt: "0396191605", hinhAnhUrl: "tantai" }, { thanhHoTen: "Phêrô Nguyễn Lê Tiến Khoa", chucVu: "HT", cap: "Huynh Trưởng Cấp 1", ngaySinh: "07/07/2008", sdt: "0972756505", hinhAnhUrl: "tienkhoa" }, { thanhHoTen: "Giuse Nguyễn Phúc Khang", chucVu: "HT", cap: "Huynh Trưởng Cấp 1", ngaySinh: "03/11/2008", sdt: "0368902575", hinhAnhUrl: "phuckhang" }, { thanhHoTen: "Maria Hứa Thanh Thảo", chucVu: "HT", cap: "Huynh Trưởng Cấp 1", ngaySinh: "22/06/2009", sdt: "0972546881", hinhAnhUrl: "huathao2" }, { thanhHoTen: "Phanxica Lê Hoàng Gia Hân", chucVu: "HT", cap: "Huynh Trưởng Cấp 1", ngaySinh: "11/03/2009", sdt: "0799320036", hinhAnhUrl: "giahan" }, { thanhHoTen: "Anna Nguyễn Thị Hoàng Uyên", chucVu: "HT", cap: "Huynh Trưởng Cấp 1", ngaySinh: "02/01/2010", sdt: "0345204809", hinhAnhUrl: "hoanguyen" }, { thanhHoTen: "Giuse Nguyễn Nhất Tâm", chucVu: "HT", cap: "Huynh Trưởng Cấp 1", ngaySinh: "24/02/2010", sdt: "0983525538", hinhAnhUrl: "nhattam" }, { thanhHoTen: "Maria Trương Anh Phong Nhi", chucVu: "HT", cap: "Huynh Trưởng Cấp 1", ngaySinh: "05/04/2010", sdt: "0363673929", hinhAnhUrl: "phongnhi1" }, { thanhHoTen: "Phêrô Nguyễn Huy Vũ", chucVu: "HT", cap: "Huynh Trưởng Cấp 1", ngaySinh: "12/05/2010", sdt: "0987974107", hinhAnhUrl: "huyvu" }, { thanhHoTen: "Maria Sơn Thị Thảo Vy", chucVu: "HT", cap: "Huynh Trưởng Cấp 1", ngaySinh: "04/06/2010", sdt: "0374246153", hinhAnhUrl: "sonvy" }, { thanhHoTen: "Raymonđô Trương Công Hậu", chucVu: "HT", cap: "Huynh Trưởng Cấp 1", ngaySinh: "28/07/2010", sdt: "0358319506", hinhAnhUrl: "conghau" }, { thanhHoTen: "Rôsalima Nguyễn Thủy Hải Huỳnh", chucVu: "HT", cap: "Huynh Trưởng Cấp 1", ngaySinh: "01/01/2011", sdt: "0773913619", hinhAnhUrl: "haihuynh" }, { thanhHoTen: "Matta Nguyễn Yến Lan", chucVu: "HT", cap: "Huynh Trưởng Cấp 1", ngaySinh: "02/01/2011", sdt: "0769640742", hinhAnhUrl: "yenlan" }, { thanhHoTen: "Anna Nguyễn Thị Tường Lam", chucVu: "HT", cap: "Huynh Trưởng Cấp 1", ngaySinh: "30/01/2011", sdt: "0382530494", hinhAnhUrl: "tuonglam" }, { thanhHoTen: "Phêrô Lê Minh Tiến", chucVu: "HT", cap: "Huynh Trưởng Cấp 1", ngaySinh: "19/02/2011", sdt: "0966908232", hinhAnhUrl: "minhtien" }, { thanhHoTen: "Matta Nguyễn Ngọc Hương Giang", chucVu: "HT", cap: "Huynh Trưởng Cấp 1", ngaySinh: "17/03/2011", sdt: "0332183247", hinhAnhUrl: "huonggiang" }, { thanhHoTen: "Phêrô Lê Huỳnh Sĩ Nguyên", chucVu: "HT", cap: "Huynh Trưởng Cấp 1", ngaySinh: "06/11/2011", sdt: "0949344205", hinhAnhUrl: "singuyen" }, { thanhHoTen: "Gioan Baotixita Lê Thái Hào", chucVu: "HT", cap: "Huynh Trưởng Cấp 1", ngaySinh: "30/10/2011", sdt: "0704964207", hinhAnhUrl: "thaihao" }, { thanhHoTen: "Maria Trần Huỳnh Trâm", chucVu: "HT", cap: "Huynh Trưởng Cấp 1", ngaySinh: "30/10/2011", sdt: "0704964207", hinhAnhUrl: "huynhtram" }, { thanhHoTen: "Giuse Lựu Huỳnh Lâm Ngọc Tân", chucVu: "HT", cap: "Huynh Trưởng Cấp 1", ngaySinh: "15/04/2011", sdt: "0765993928", hinhAnhUrl: "ngoctan" }, { thanhHoTen: "Maria Madalena Nguyễn Lê Thảo Vy", chucVu: "HT", cap: "Huynh Trưởng Cấp 1", ngaySinh: "10/05/2011", sdt: "0963981148", hinhAnhUrl: "nguyenthaovy" }, { thanhHoTen: "Maria Nguyễn Như Thùy", chucVu: "HT", cap: "Huynh Trưởng Cấp 1", ngaySinh: "15/07/2011", sdt: "0395382387", hinhAnhUrl: "nhuthuy" }, { thanhHoTen: "Maria Nguyễn Kiều Duyên", chucVu: "HT", cap: "Huynh Trưởng Cấp 1", ngaySinh: "03/08/2011", sdt: "0797852698", hinhAnhUrl: "kieuduyen" }, { thanhHoTen: "Maria Nguyễn Ngô Ngọc Hân", chucVu: "HT", cap: "Huynh Trưởng Cấp 1", ngaySinh: "08/08/2011", sdt: "0932471359", hinhAnhUrl: "ngochan" }, { thanhHoTen: "Đôminicô Lương Nguyễn Khang", chucVu: "HT", cap: "Huynh Trưởng Cấp 1", ngaySinh: "12/09/2011", sdt: "0785801705", hinhAnhUrl: "nguyenkhang" }, { thanhHoTen: "Maria Nguyễn Huỳnh An Dy", chucVu: "HT", cap: "Huynh Trưởng Cấp 1", ngaySinh: "19/10/2011", sdt: "0909107132", hinhAnhUrl: "andy" }, { thanhHoTen: "Phêrô Nguyễn Nhất Trung", chucVu: "HT", cap: "Huynh Trưởng Cấp 1", ngaySinh: "27/10/2011", sdt: "0369902728", hinhAnhUrl: "nhattrung" }, { thanhHoTen: "Tađêô Nguyễn Quang Lạc", chucVu: "Dự Trưởng", cap: "Dự Trưởng", ngaySinh: "07/01/2012", sdt: "0966265200", hinhAnhUrl: "quanglac" }, { thanhHoTen: "Philipphe Nguyễn Duy Lữ", chucVu: "Dự Trưởng", cap: "Dự Trưởng", ngaySinh: "18/01/2012", sdt: "0326271470", hinhAnhUrl: "duylu" }, { thanhHoTen: "Matta Nguyễn Phương Thảo My", chucVu: "Dự Trưởng", cap: "Dự Trưởng", ngaySinh: "07/02/2012", sdt: "0338158231", hinhAnhUrl: "thaomy" }, { thanhHoTen: "Giuse Nguyễn Thái Sơn", chucVu: "Dự Trưởng", cap: "Dự Trưởng", ngaySinh: "13/03/2012", sdt: "0365656063", hinhAnhUrl: "thaison" }, { thanhHoTen: "Đôminicô Trần Bùi Đạt Phú", chucVu: "Dự Trưởng", cap: "Dự Trưởng", ngaySinh: "10/05/2012", sdt: "0345344063", hinhAnhUrl: "datphu" }, { thanhHoTen: "Giuse Nguyễn Lâm Hồng Hải", chucVu: "Dự Trưởng", cap: "Dự Trưởng", ngaySinh: "30/06/2012", sdt: "0326395940", hinhAnhUrl: "honghai" }, { thanhHoTen: "Antôn Lê Hoàng Gia Huy", chucVu: "Dự Trưởng", cap: "Dự Trưởng", ngaySinh: "01/07/2012", sdt: "0355749059", hinhAnhUrl: "giahuy" }, { thanhHoTen: "Maria Trần Thị Kiều Trang", chucVu: "Dự Trưởng", cap: "Dự Trưởng", ngaySinh: "04/09/2012", sdt: "0385627732", hinhAnhUrl: "kieutrang" }, { thanhHoTen: "Maria Nguyễn Ngọc Trâm Anh", chucVu: "Dự Trưởng", cap: "Dự Trưởng", ngaySinh: "22/09/2012", sdt: "0586075828", hinhAnhUrl: "tramanh" }, { thanhHoTen: "Maria Lê Ngọc Huyền Trân", chucVu: "Dự Trưởng", cap: "Dự Trưởng", ngaySinh: "11/10/2012", sdt: "0907037009", hinhAnhUrl: "huyentran" }, { thanhHoTen: "Phêrô Nguyễn Duy Nguyễn", chucVu: "HT", cap: "Huynh Trưởng Cấp 2", ngaySinh: "17/03/2008", sdt: "0814657029", hinhAnhUrl: "duynguyen" } ];
         const defaultAvatar = "https://cdn-icons-png.flaticon.com/512/3135/3135715.png";
 
         function taoKhungCaTrucMau() { return [ { category: "Trực Máy", slots: [ { time: "CN lễ 3", persons: ["Chưa phân công"], dones: [false] }, { time: "Thứ 2", persons: ["Chưa phân công"], dones: [false] }, { time: "Thứ 3", persons: ["Chưa phân công"], dones: [false] }, { time: "Thứ 4", persons: ["Chưa phân công"], dones: [false] }, { time: "Thứ 5", persons: ["Chưa phân công"], dones: [false] }, { time: "Thứ 6", persons: ["Chưa phân công"], dones: [false] }, { time: "Thứ 7", persons: ["Chưa phân công"], dones: [false] } ] }, { category: "Đọc Sách", slots: [ { time: "CN lễ nhì", persons: ["Chưa phân công"], dones: [false] }, { time: "CN lễ 3", persons: ["Chưa phân công"], dones: [false] }, { time: "Thứ 4", persons: ["Chưa phân công"], dones: [false] } ] }, { category: "Giúp Lễ", slots: [ { time: "CN", persons: ["Chưa phân công"], dones: [false] }, { time: "Thứ 4", persons: ["Chưa phân công"], dones: [false] } ] } ]; }
 
-        function tinhNhomTrucChoTuan(weekId) { const shift = (weekId - 39) % 4; let groupNumber = 3 + shift; while (groupNumber < 1) groupNumber += 4; while (groupNumber > 4) groupNumber -= 4; return groupNumber; }
+function tinhNhomTrucChoTuan(weekId,yearKey="A"){
+ if(yearKey==="B")return ((weekId-1)%4)+1;
+ const shift=(weekId-39)%4;let group=3+shift;
+ while(group<1)group+=4;while(group>4)group-=4;return group;
+}
+let currentLiturgicalYear=new Date()>=new Date(2026,10,29)?"B":"A";
+let danhSachTuanPhungVu=currentLiturgicalYear==="B"?danhSachTuanPhungVuB:danhSachTuanPhungVuA;
+let dutyHistoryData={},groupsData={},dutyHistoryRef=null,weeklyOverridesRef=null;
+let currentSelectedWeek=1,currentAssignedGroup=1;
+let currentUser={name:"Khách",email:"",picture:defaultAvatar,role:"viewer",leaderOfGroup:null};
+let currentEditingSlot={year:currentLiturgicalYear,week:null,group:null,catIdx:null,slotIdx:null,selectedMembers:[]};
+let weeklyGroupOverrides={},weeklyOverridesLoaded=false;
+for(let g=1;g<=4;g++)groupsData[g]={groupName:hardcodedGroupEmails[g].groupName,leaderName:hardcodedGroupEmails[g].leaderName,leaderEmails:hardcodedGroupEmails[g].leaderEmails||[],members:[]};
+function layDuongDanLichSuNam(){return currentLiturgicalYear==="A"?"dutyHistory":"dutyHistoryYearB";}
+function layDuongDanOverrideNam(){return currentLiturgicalYear==="A"?"weeklyGroupOverrides":"weeklyGroupOverridesYearB";}
+function layNhomTrucThucTe(weekId){const assigned=Number(weeklyGroupOverrides[weekId]);return Number.isInteger(assigned)&&assigned>=1&&assigned<=4?assigned:tinhNhomTrucChoTuan(weekId,currentLiturgicalYear);}
+db.ref("groupsData").on("value",snapshot=>{
+ const data=snapshot.val()||{};
+ for(let g=1;g<=4;g++){const saved=data[g]||{};groupsData[g]={groupName:saved.groupName||hardcodedGroupEmails[g].groupName,leaderName:saved.leaderName||hardcodedGroupEmails[g].leaderName,leaderEmails:Array.isArray(saved.leaderEmails)?saved.leaderEmails.map(x=>String(x).toLowerCase().trim()).filter(Boolean):(hardcodedGroupEmails[g].leaderEmails||[]),members:saved.members||[]};}
+ if(auth.currentUser)apDungVaiTroNguoiDung(auth.currentUser);hienThiPhienTruc();
+});
+function dangKyDuLieuTheoNam(){
+ if(dutyHistoryRef)dutyHistoryRef.off();if(weeklyOverridesRef)weeklyOverridesRef.off();
+ dutyHistoryData={};weeklyGroupOverrides={};weeklyOverridesLoaded=false;capNhatThongTinTuanHienTai();
+ dutyHistoryRef=db.ref(layDuongDanLichSuNam());weeklyOverridesRef=db.ref(layDuongDanOverrideNam());
+ dutyHistoryRef.on("value",s=>{dutyHistoryData=s.val()||{};hienThiPhienTruc();},e=>console.error(e));
+ weeklyOverridesRef.on("value",s=>{const old=currentAssignedGroup;weeklyGroupOverrides=s.val()||{};weeklyOverridesLoaded=true;if(old!==layNhomTrucThucTe(currentSelectedWeek))dongModalById("modalDutyPick");capNhatThongTinTuanHienTai();hienThiPhienTruc();},e=>{weeklyOverridesLoaded=false;capNhatThongTinTuanHienTai();hienThiPhienTruc();console.error(e);});
+}
 
-        let dutyHistoryData = {}; let groupsData = {};
-        for (let g = 1; g <= 4; g++) { groupsData[g] = { groupName: hardcodedGroupEmails[g].groupName, leaderName: hardcodedGroupEmails[g].leaderName, leaderEmails: hardcodedGroupEmails[g].leaderEmails || [], members: [] }; }
+function layDanhSachTuanTheoNam(yearKey=currentLiturgicalYear){return yearKey==="A"?danhSachTuanPhungVuA:danhSachTuanPhungVuB;}
+function timIdTuanHienTai(yearKey=currentLiturgicalYear){
+ const weeks=layDanhSachTuanTheoNam(yearKey),now=new Date();const target=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+ if(now.getDay()===6&&now.getHours()>=6)target.setDate(target.getDate()+1);
+ for(const item of weeks){const parts=item.dates.split("-").map(x=>x.trim());if(parts.length!==2)continue;
+  const e=parts[1].match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/),st=parts[0].match(/(\d{1,2})\/(\d{1,2})(?:\/(\d{4}))?/);if(!e||!st)continue;
+  const end=new Date(+e[3],+e[2]-1,+e[1],23,59,59);let y=st[3]?+st[3]:+e[3];if(!st[3]&&+st[2]>+e[2])y--;
+  const start=new Date(y,+st[2]-1,+st[1]);if(target>=start&&target<=end)return item.id;
+ }return yearKey==="A"?weeks[weeks.length-1].id:1;
+}
+function capNhatDanhSachTuanTheoNam(){
+ danhSachTuanPhungVu=layDanhSachTuanTheoNam();const select=document.getElementById("liturgicalWeekSelect");select.innerHTML="";
+ danhSachTuanPhungVu.forEach(w=>{const o=document.createElement("option");o.value=w.id;o.textContent=`${w.name} (${w.dates})`;select.appendChild(o);});
+ select.value=String(currentSelectedWeek);document.getElementById("liturgicalYearSelect").value=currentLiturgicalYear;
+ document.getElementById("liturgicalYearTitle").textContent=currentLiturgicalYear==="A"?"Lịch Phân Phiên Trực Năm Phụng Vụ A (2025-2026)":"Lịch Phân Phiên Trực Năm Phụng Vụ B (2026-2027)";
+}
+function khoiTaoDanhSachTuanPhungVu(){
+ currentLiturgicalYear=new Date()>=new Date(2026,10,29)?"B":"A";currentSelectedWeek=timIdTuanHienTai(currentLiturgicalYear);
+ currentAssignedGroup=tinhNhomTrucChoTuan(currentSelectedWeek,currentLiturgicalYear);capNhatDanhSachTuanTheoNam();capNhatThongTinTuanHienTai();dangKyDuLieuTheoNam();
+}
+function chuyenNamPhungVu(){
+ dongModalById("modalDutyPick");currentLiturgicalYear=document.getElementById("liturgicalYearSelect").value==="A"?"A":"B";
+ currentSelectedWeek=timIdTuanHienTai(currentLiturgicalYear);currentAssignedGroup=tinhNhomTrucChoTuan(currentSelectedWeek,currentLiturgicalYear);
+ currentEditingSlot={year:currentLiturgicalYear,week:null,group:null,catIdx:null,slotIdx:null,selectedMembers:[]};
+ capNhatDanhSachTuanTheoNam();dangKyDuLieuTheoNam();capNhatThongTinTuanHienTai();hienThiPhienTruc();
+}
 
-        db.ref("groupsData").on("value", (snapshot) => { const data = snapshot.val(); if (data) { for (let g = 1; g <= 4; g++) { if (data[g]) { groupsData[g].groupName = data[g].groupName || hardcodedGroupEmails[g].groupName; groupsData[g].leaderName = data[g].leaderName || hardcodedGroupEmails[g].leaderName; groupsData[g].members = data[g].members || []; } } } hienThiPhienTruc(); });
-        db.ref("dutyHistory").on("value", (snapshot) => { const data = snapshot.val(); dutyHistoryData = data || {}; hienThiPhienTruc(); });
-
-        let currentSelectedWeek = 39; let currentAssignedGroup = 3;
-        let currentUser = { name: "Khách", email: "", picture: defaultAvatar, role: "viewer", leaderOfGroup: null };
-        let currentEditingSlot = { catIdx: null, slotIdx: null, selectedMembers: [] };
-        
-        // DANH SACH NHOM TRUC DO ADMIN CHI DINH
-        let weeklyGroupOverrides = {};
-        let weeklyOverridesLoaded = false;
-
-        function layNhomTrucThucTe(weekId) {
-            const assigned = Number(weeklyGroupOverrides[weekId]);
-
-            if (Number.isInteger(assigned) &&
-                assigned >= 1 && assigned <= 4) {
-                return assigned;
-            }
-
-            return tinhNhomTrucChoTuan(weekId);
-        }
-
-        // DONG BO NHOM TRUC TU FIREBASE
-        db.ref("weeklyGroupOverrides").on("value", (snapshot) => {
-            const previousGroup = currentAssignedGroup;
-            weeklyGroupOverrides = snapshot.val() || {};
-            weeklyOverridesLoaded = true;
-            if (previousGroup !== layNhomTrucThucTe(currentSelectedWeek)) dongModalById("modalDutyPick");
-            capNhatThongTinTuanHienTai();
-            hienThiPhienTruc();
-        }, (error) => {
-            weeklyOverridesLoaded = false;
-            capNhatThongTinTuanHienTai();
-            hienThiPhienTruc();
-            console.error("Loi doc nhom truc:", error);
-
-            const status = document.getElementById(
-                "weekOverrideStatus"
-            );
-            if (status) {
-                status.textContent =
-                    "Không thể tải chỉ định nhóm trực từ Firebase.";
-            }
-        });
-
-
-        function timIdTuanHienTai() { const now = new Date(); let targetDate = new Date(now); if (now.getDay() === 6 && now.getHours() >= 6) { targetDate.setDate(targetDate.getDate() + 1); } targetDate.setHours(0, 0, 0, 0); for (let item of danhSachTuanPhungVu) { const parts = item.dates.split("-").map(p => p.trim()); if (parts.length === 2) { const endMatch = parts[1].match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/); if (endMatch) { const endYear = parseInt(endMatch[3]); const endMonth = parseInt(endMatch[2]) - 1; const endDay = parseInt(endMatch[1]); const endDate = new Date(endYear, endMonth, endDay, 23, 59, 59); let startYear = endYear; const startParts = parts[0].split("/"); let startMonth = parseInt(startParts[1]) - 1; let startDay = parseInt(startParts[0]); if (startParts.length === 3) { startYear = parseInt(startParts[2]); } else if (startMonth > endMonth) { startYear = endYear - 1; } const startDate = new Date(startYear, startMonth, startDay, 0, 0, 0); if (targetDate >= startDate && targetDate <= endDate) { return item.id; } } } } return 39; }
-
-        function khoiTaoDanhSachTuanPhungVu() { currentSelectedWeek = timIdTuanHienTai(); currentAssignedGroup = tinhNhomTrucChoTuan(currentSelectedWeek); const select = document.getElementById("liturgicalWeekSelect"); select.innerHTML = ""; danhSachTuanPhungVu.forEach(w => { const opt = document.createElement("option"); opt.value = w.id; opt.innerText = `${w.name} (${w.dates})`; select.appendChild(opt); }); select.value = currentSelectedWeek; capNhatThongTinTuanHienTai(); }
-        
         function capNhatThongTinTuanHienTai() {
             currentAssignedGroup =
                 layNhomTrucThucTe(currentSelectedWeek);
@@ -669,7 +686,7 @@
 
                 if (status) {
                     const originalGroup =
-                        tinhNhomTrucChoTuan(currentSelectedWeek);
+                        tinhNhomTrucChoTuan(currentSelectedWeek,currentLiturgicalYear);
 
                     status.textContent = !weeklyOverridesLoaded
                         ? "Đang tải dữ liệu Firebase..."
@@ -681,108 +698,23 @@
         }
 
 
-                 async function handleCredentialResponse(response) {
-            try {
-                // Xác thực Google với Firebase Authentication
-                const credential = firebase.auth.GoogleAuthProvider.credential(
-                    response.credential
-                );
-                const result = await auth.signInWithCredential(credential);
-                const user = result.user;
-
-                if (!user || !user.email) {
-                    throw new Error("Tài khoản không có email.");
-                }
-
-                const email = user.email.toLowerCase().trim();
-                let role = "viewer";
-                let leaderOfGroup = null;
-
-                // Vai trò này chỉ dùng để hiển thị, không thay thế Firebase Rules
-                if (ADMIN_EMAILS.some(adm => adm.toLowerCase().trim() === email)) {
-                    role = "admin";
-                } else {
-                    for (let g = 1; g <= 4; g++) {
-                        const emails = hardcodedGroupEmails[g].leaderEmails || [];
-                        if (emails.some(e => e.toLowerCase().trim() === email)) {
-                            role = "leader";
-                            leaderOfGroup = g;
-                            break;
-                        }
-                    }
-                }
-
-                currentUser = {
-                    name: user.displayName || email,
-                    email,
-                    picture: user.photoURL || "https://cdn-icons-png.flaticon.com/512/3135/3135715.png",
-                    role,
-                    leaderOfGroup
-                };
-                localStorage.setItem("ht_user_session", JSON.stringify(currentUser));
-                capNhatGiaoDienQuyen();
-                alert("Đăng nhập Firebase thành công!");
-            } catch (error) {
-                console.error("Lỗi Firebase Authentication:", error);
-                alert("Đăng nhập thất bại: " + (error.message || "Lỗi không xác định"));
-            }
-        }
-
-auth.onAuthStateChanged((user) => {
-    if (!user) {
-        currentUser = {
-            name: "Khách",
-            email: "",
-            picture: defaultAvatar,
-            role: "viewer",
-            leaderOfGroup: null
-        };
-
-        localStorage.removeItem("ht_user_session");
-    } else {
-        const email = (user.email || "").toLowerCase().trim();
-
-        let role = "viewer";
-        let leaderOfGroup = null;
-
-        if (ADMIN_EMAILS.some(
-            e => e.toLowerCase().trim() === email
-        )) {
-            role = "admin";
-        } else {
-            for (let g = 1; g <= 4; g++) {
-                const leaderEmails =
-                    hardcodedGroupEmails[g].leaderEmails || [];
-
-                if (leaderEmails.some(
-                    e => e.toLowerCase().trim() === email
-                )) {
-                    role = "leader";
-                    leaderOfGroup = g;
-                    break;
-                }
-            }
-        }
-
-        currentUser = {
-            name: user.displayName || email,
-            email: email,
-            picture: user.photoURL || defaultAvatar,
-            role: role,
-            leaderOfGroup: leaderOfGroup
-        };
-
-        localStorage.setItem(
-            "ht_user_session",
-            JSON.stringify(currentUser)
-        );
-    }
-
-    capNhatGiaoDienQuyen();
-    hienThiPhienTruc();
+                 function apDungVaiTroNguoiDung(user){
+ if(!user||!user.email)return;const email=user.email.toLowerCase().trim();let role="viewer",leaderOfGroup=null;
+ if(ADMIN_EMAILS.some(x=>x.toLowerCase().trim()===email))role="admin";
+ else for(let g=1;g<=4;g++){const emails=groupsData[g]?.leaderEmails||hardcodedGroupEmails[g].leaderEmails||[];if(emails.some(x=>String(x).toLowerCase().trim()===email)){role="leader";leaderOfGroup=g;break;}}
+ currentUser={name:user.displayName||email,email,picture:user.photoURL||defaultAvatar,role,leaderOfGroup};localStorage.setItem("ht_user_session",JSON.stringify(currentUser));capNhatGiaoDienQuyen();
+}
+async function handleCredentialResponse(response){
+ try{const credential=firebase.auth.GoogleAuthProvider.credential(response.credential);const result=await auth.signInWithCredential(credential);if(!result.user||!result.user.email)throw Error("Tài khoản không có email.");apDungVaiTroNguoiDung(result.user);alert("Đăng nhập Firebase thành công!");}
+ catch(error){console.error(error);alert("Đăng nhập thất bại: "+(error.message||"Lỗi không xác định"));}
+}
+auth.onAuthStateChanged(user=>{
+ if(!user){currentUser={name:"Khách",email:"",picture:defaultAvatar,role:"viewer",leaderOfGroup:null};localStorage.removeItem("ht_user_session");}
+ else apDungVaiTroNguoiDung(user);
+ capNhatGiaoDienQuyen();hienThiPhienTruc();
 });
 
-        window.onload = function () { khoiTaoDanhSachTuanPhungVu(); if (window.google) { google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: handleCredentialResponse }); google.accounts.id.renderButton( document.getElementById("googleBtnContainer"), { theme: "outline", size: "medium", text: "signin_with", shape: "pill" } ); } hienThiDanhSach(danhSachGoc); capNhatGiaoDienQuyen(); };
+window.onload = function () { khoiTaoDanhSachTuanPhungVu(); if (window.google) { google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: handleCredentialResponse }); google.accounts.id.renderButton( document.getElementById("googleBtnContainer"), { theme: "outline", size: "medium", text: "signin_with", shape: "pill" } ); } hienThiDanhSach(danhSachGoc); capNhatGiaoDienQuyen(); };
 
         
 async function xuLyDangXuat() {
@@ -821,7 +753,7 @@ async function xuLyDangXuat() {
     if (!coQuyenChiaPhienTruc() || currentUser.role !== "admin") { hienThiPhienTruc(); return; }
     const key = `lit_w${currentSelectedWeek}_g${currentAssignedGroup}`;
     try {
-        await db.ref(`dutyHistory/${key}`).transaction(old => {
+        await db.ref(`${layDuongDanLichSuNam()}/${key}`).transaction(old => {
             const schedule = old || taoKhungCaTrucMau();
             const slot = schedule[cIdx].slots[sIdx];
             if (!Array.isArray(slot.persons)) slot.persons = slot.person ? slot.person.split(" - ") : ["Chưa phân công"];
@@ -844,20 +776,20 @@ async function xuLyDangXuat() {
         alert("Nhóm trực đã thay đổi. Vui lòng chọn lại tuần!");
         return;
     }
- currentEditingSlot = { week: currentSelectedWeek, group: currentAssignedGroup, catIdx: cIdx, slotIdx: sIdx, selectedMembers: [] }; const dutyKey = `lit_w${currentSelectedWeek}_g${currentAssignedGroup}`; const slotData = dutyHistoryData[dutyKey][cIdx].slots[sIdx]; const catName = dutyHistoryData[dutyKey][cIdx].category; document.getElementById("pickModalTitle").innerText = `Phân công: ${catName} (${slotData.time})`; const container = document.getElementById("memberPickListContainer"); container.innerHTML = ""; const membersOfThisGroup = groupsData[currentAssignedGroup].members || []; let currentPersons = []; if (Array.isArray(slotData.persons)) currentPersons = slotData.persons; else if (slotData.person) currentPersons = slotData.person.split(" - ").map(p => p.trim()); if (membersOfThisGroup.length === 0) { container.innerHTML = `<div style="text-align:center; color:#999; padding:20px;">Nhóm này chưa có thành viên (Admin chưa chia trên web).</div>`; } else { membersOfThisGroup.forEach(memName => { const item = document.createElement("div"); item.className = "member-pick-item"; item.innerHTML = `<span><i class="fa-solid fa-user me-2"></i>${memName}</span><i class="fa-regular fa-circle-check check-icon" style="color:#aaa;"></i>`; if (currentPersons.includes(memName)) { item.classList.add("selected"); item.querySelector(".check-icon").className = "fa-solid fa-circle-check check-icon"; item.querySelector(".check-icon").style.color = "#0072ff"; currentEditingSlot.selectedMembers.push(memName); } item.onclick = function () { if (currentEditingSlot.selectedMembers.includes(memName)) { currentEditingSlot.selectedMembers = currentEditingSlot.selectedMembers.filter(m => m !== memName); item.classList.remove("selected"); item.querySelector(".check-icon").className = "fa-regular fa-circle-check check-icon"; item.querySelector(".check-icon").style.color = "#aaa"; } else { currentEditingSlot.selectedMembers.push(memName); item.classList.add("selected"); item.querySelector(".check-icon").className = "fa-solid fa-circle-check check-icon"; item.querySelector(".check-icon").style.color = "#0072ff"; } capNhatResultInput(); }; container.appendChild(item); }); } capNhatResultInput(); document.getElementById("modalDutyPick").classList.add("active"); }
+ currentEditingSlot = { year: currentLiturgicalYear, week: currentSelectedWeek, group: currentAssignedGroup, catIdx: cIdx, slotIdx: sIdx, selectedMembers: [] }; const dutyKey = `lit_w${currentSelectedWeek}_g${currentAssignedGroup}`; const slotData = dutyHistoryData[dutyKey][cIdx].slots[sIdx]; const catName = dutyHistoryData[dutyKey][cIdx].category; document.getElementById("pickModalTitle").innerText = `Phân công: ${catName} (${slotData.time})`; const container = document.getElementById("memberPickListContainer"); container.innerHTML = ""; const membersOfThisGroup = groupsData[currentAssignedGroup].members || []; let currentPersons = []; if (Array.isArray(slotData.persons)) currentPersons = slotData.persons; else if (slotData.person) currentPersons = slotData.person.split(" - ").map(p => p.trim()); if (membersOfThisGroup.length === 0) { container.innerHTML = `<div style="text-align:center; color:#999; padding:20px;">Nhóm này chưa có thành viên (Admin chưa chia trên web).</div>`; } else { membersOfThisGroup.forEach(memName => { const item = document.createElement("div"); item.className = "member-pick-item"; item.innerHTML = `<span><i class="fa-solid fa-user me-2"></i>${memName}</span><i class="fa-regular fa-circle-check check-icon" style="color:#aaa;"></i>`; if (currentPersons.includes(memName)) { item.classList.add("selected"); item.querySelector(".check-icon").className = "fa-solid fa-circle-check check-icon"; item.querySelector(".check-icon").style.color = "#0072ff"; currentEditingSlot.selectedMembers.push(memName); } item.onclick = function () { if (currentEditingSlot.selectedMembers.includes(memName)) { currentEditingSlot.selectedMembers = currentEditingSlot.selectedMembers.filter(m => m !== memName); item.classList.remove("selected"); item.querySelector(".check-icon").className = "fa-regular fa-circle-check check-icon"; item.querySelector(".check-icon").style.color = "#aaa"; } else { currentEditingSlot.selectedMembers.push(memName); item.classList.add("selected"); item.querySelector(".check-icon").className = "fa-solid fa-circle-check check-icon"; item.querySelector(".check-icon").style.color = "#0072ff"; } capNhatResultInput(); }; container.appendChild(item); }); } capNhatResultInput(); document.getElementById("modalDutyPick").classList.add("active"); }
         function capNhatResultInput() { document.getElementById("selectedPersonResult").value = currentEditingSlot.selectedMembers.join(" - ") || "Chưa phân công"; }
 
        
 async function luuPhanCongCaTruc() {
     const edit = currentEditingSlot;
-    if (!coQuyenChiaPhienTruc() || edit.week !== currentSelectedWeek || edit.group !== currentAssignedGroup) {
+    if (!coQuyenChiaPhienTruc() || edit.year !== currentLiturgicalYear || edit.week !== currentSelectedWeek || edit.group !== currentAssignedGroup) {
         alert("Tuần hoặc nhóm trực đã thay đổi. Vui lòng mở lại bảng phân công!");
         dongModalById("modalDutyPick"); return;
     }
     const key = `lit_w${edit.week}_g${edit.group}`;
     const selected = [...edit.selectedMembers];
     try {
-        await db.ref(`dutyHistory/${key}`).transaction(old => {
+        await db.ref(`${layDuongDanLichSuNam()}/${key}`).transaction(old => {
             const schedule = old || taoKhungCaTrucMau();
             const slot = schedule[edit.catIdx].slots[edit.slotIdx];
             slot.persons = selected.length ? selected : ["Chưa phân công"];
@@ -870,8 +802,31 @@ async function luuPhanCongCaTruc() {
 }
 
         function moModalAdminChiaNhom() { taiThongTinNhomAdmin(); document.getElementById("modalAdminGroups").classList.add("active"); }
-        function taiThongTinNhomAdmin() { const g = document.getElementById("adminSelectGroupTab").value; const currentGroup = groupsData[g] || { groupName: `Nhóm ${g}`, leaderName: "", members: [] }; document.getElementById("adminGroupNameInput").value = currentGroup.groupName || `Nhóm ${g}`; document.getElementById("adminLeaderNameInput").value = currentGroup.leaderName || ""; const listContainer = document.getElementById("adminHTCheckList"); listContainer.innerHTML = ""; danhSachGoc.forEach(ht => { if (!ht.thanhHoTen) return; const parts = ht.thanhHoTen.split(" "); const shortName = parts.length > 2 ? `${parts[parts.length - 2]} ${parts[parts.length - 1]}` : ht.thanhHoTen; const isChecked = currentGroup.members && (currentGroup.members.includes(shortName) || currentGroup.members.includes(ht.thanhHoTen)); const item = document.createElement("label"); item.className = "admin-assign-item"; item.innerHTML = `<input type="checkbox" value="${shortName}" ${isChecked ? "checked" : ""}> <span>${ht.thanhHoTen} (${ht.chucVu})</span>`; listContainer.appendChild(item); }); }
-        function luuThongTinNhomAdmin() { if (!auth.currentUser || currentUser.role !== "admin") return alert("Chỉ Admin được lưu cấu hình nhóm."); const g = document.getElementById("adminSelectGroupTab").value; const groupName = document.getElementById("adminGroupNameInput").value.trim() || `Nhóm ${g}`; const leaderName = document.getElementById("adminLeaderNameInput").value.trim() || "Chưa có tên"; const checkboxes = document.querySelectorAll("#adminHTCheckList input[type='checkbox']:checked"); const members = Array.from(checkboxes).map(cb => cb.value); const updatedGroup = { groupName: groupName, leaderName: leaderName, members: members }; db.ref(`groupsData/${g}`).set(updatedGroup).then(() => { alert(`Đã lưu danh sách thành viên cho ${groupName} lên Firebase Cloud thành công!`); dongModalById("modalAdminGroups"); }).catch(err => alert("Lỗi lưu Firebase: " + err.message)); }
+function veDanhSachEmailNhomAdmin(emails=[]){
+ const box=document.getElementById("adminGroupEmailsList");box.innerHTML="";
+ (emails.length?emails:[""]).forEach(email=>{const row=document.createElement("div");row.style.cssText="display:flex;gap:8px;";
+ const input=document.createElement("input");input.type="email";input.className="admin-leader-email";input.placeholder="email@example.com";input.value=email;input.style.cssText="min-width:0;flex:1;padding:11px;border-radius:12px;background:#0f172a;color:#fff;border:1px solid #64748b;";
+ const del=document.createElement("button");del.type="button";del.className="btn-modal-action btn-dismiss";del.textContent="Xóa";del.onclick=()=>row.remove();row.append(input,del);box.appendChild(row);});
+}
+function themEmailNhomAdmin(){const v=Array.from(document.querySelectorAll(".admin-leader-email")).map(x=>x.value.trim());v.push("");veDanhSachEmailNhomAdmin(v);}
+function moModalAdminChiaNhom(){taiThongTinNhomAdmin();document.getElementById("modalAdminGroups").classList.add("active");}
+function taiThongTinNhomAdmin(){
+ const g=document.getElementById("adminSelectGroupTab").value,group=groupsData[g]||{groupName:`Nhóm ${g}`,leaderName:"",members:[],leaderEmails:[]};
+ document.getElementById("adminGroupNameInput").value=group.groupName||`Nhóm ${g}`;document.getElementById("adminLeaderNameInput").value=group.leaderName||"";
+ veDanhSachEmailNhomAdmin(group.leaderEmails||[]);const list=document.getElementById("adminHTCheckList");list.innerHTML="";
+ danhSachGoc.forEach(ht=>{if(!ht.thanhHoTen)return;const p=ht.thanhHoTen.split(" "),short=p.length>2?`${p[p.length-2]} ${p[p.length-1]}`:ht.thanhHoTen;
+ const checked=group.members&&(group.members.includes(short)||group.members.includes(ht.thanhHoTen));const item=document.createElement("label");item.className="admin-assign-item";
+ item.innerHTML=`<input type="checkbox" value="${short}" ${checked?"checked":""}> <span>${ht.thanhHoTen} (${ht.chucVu})</span>`;list.appendChild(item);});
+}
+function luuThongTinNhomAdmin(){
+ if(!auth.currentUser||currentUser.role!=="admin")return alert("Chỉ Admin được lưu cấu hình nhóm.");
+ const g=document.getElementById("adminSelectGroupTab").value,groupName=document.getElementById("adminGroupNameInput").value.trim()||`Nhóm ${g}`,leaderName=document.getElementById("adminLeaderNameInput").value.trim()||"Chưa có tên";
+ const members=Array.from(document.querySelectorAll("#adminHTCheckList input[type='checkbox']:checked")).map(x=>x.value);
+ const emails=Array.from(document.querySelectorAll(".admin-leader-email")).map(x=>x.value.trim().toLowerCase()).filter(Boolean);
+ const invalid=emails.find(x=>!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x));if(invalid)return alert("Email không hợp lệ: "+invalid);
+ const unique=[...new Set(emails)],leaderEmailMap={};unique.forEach(x=>leaderEmailMap[x.replace(/\./g,",")]=true);
+ db.ref(`groupsData/${g}`).set({groupName,leaderName,leaderEmails:unique,leaderEmailMap,members}).then(()=>{alert("Đã lưu cấu hình nhóm và email nhóm trưởng.");dongModalById("modalAdminGroups");}).catch(e=>alert("Lỗi Firebase: "+e.message));
+}
 
         function hienThiDanhSach(list) { const grid = document.getElementById("htGrid"); grid.innerHTML = ""; if (list.length === 0) { grid.innerHTML = `<div style="text-align:center; padding:30px; grid-column:1/-1; color:#38bdf8; font-weight:bold;">Không tìm thấy Huynh Trưởng!</div>`; return; } list.forEach((ht, index) => { if (!ht.thanhHoTen) return; let avatarSrc = defaultAvatar; let isLocalName = false; if (ht.hinhAnhUrl) { if (ht.hinhAnhUrl.startsWith("http://") || ht.hinhAnhUrl.startsWith("https://")) { avatarSrc = ht.hinhAnhUrl; } else { avatarSrc = `${ht.hinhAnhUrl}.jpg`; isLocalName = true; } } const card = document.createElement("div"); card.className = "ht-card"; card.innerHTML = ` <div class="badge-stt">${index + 1}</div> <img class="avatar" src="${avatarSrc}" alt="${ht.thanhHoTen}" data-name="${ht.hinhAnhUrl}" data-step="0"> <div class="name">${ht.thanhHoTen}</div> <div class="chuc-vu">${ht.chucVu}</div> <div class="cap">${ht.cap}</div> <div class="info-row"><i class="fa-solid fa-cake-candles me-1"></i>${ht.ngaySinh}</div> <div class="info-row"><i class="fa-solid fa-phone me-1"></i>${ht.sdt}</div> `; const imgElement = card.querySelector(".avatar"); imgElement.onerror = function() { if (!isLocalName) { this.src = defaultAvatar; return; } const fileName = this.getAttribute("data-name"); const step = parseInt(this.getAttribute("data-step") || "0"); const extensions = [".png", ".jpeg", ".webp", ".JPG", ".PNG", ".JPEG", ".WEBP"]; if (step < extensions.length) { this.setAttribute("data-step", (step + 1).toString()); this.src = `${fileName}${extensions[step]}`; } else { this.src = defaultAvatar; this.onerror = null; } }; card.addEventListener("click", () => moModalChiTietHT(ht, imgElement.src)); grid.appendChild(card); }); }
         function moModalChiTietHT(ht, currentImgSrc) { document.getElementById("modalImg").src = currentImgSrc; document.getElementById("modalTen").innerText = ht.thanhHoTen; document.getElementById("modalMaHT").innerText = ht.maHT || (ht.hinhAnhUrl ? ht.hinhAnhUrl.toUpperCase() : "Chưa có"); document.getElementById("modalChucVu").innerText = ht.chucVu || "HT"; document.getElementById("modalCap").innerText = ht.cap || "Huynh Trưởng"; document.getElementById("modalNgaySinh").innerText = ht.ngaySinh || "Chưa cập nhật"; document.getElementById("modalSDT").innerText = ht.sdt || "Chưa cập nhật"; document.getElementById("modalDetail").classList.add("active"); document.body.style.overflow = "hidden"; }
@@ -910,8 +865,7 @@ async function luuNhomTrucChiDinh() {
     }
 
     try {
-        await db.ref("weeklyGroupOverrides/" + weekId)
-            .set(group);
+        await db.ref(layDuongDanOverrideNam() + "/" + weekId).set(group);
 
         alert("Đã chỉ định Nhóm " + group + " trực thành công!");
 
@@ -939,8 +893,7 @@ async function khoiPhucNhomTrucMacDinh() {
     }
 
     try {
-        await db.ref("weeklyGroupOverrides/" + weekId)
-            .remove();
+        await db.ref(layDuongDanOverrideNam() + "/" + weekId).remove();
 
         alert("Đã khôi phục lịch trực mặc định!");
 
